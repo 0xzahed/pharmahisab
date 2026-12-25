@@ -1,33 +1,60 @@
-# PharmaHisab — pharmacy stock, expiry & বাকি ledger
+# PharmaHisab
 
-Stock, expiry alerts and credit ledger for pharmacies. One dashboard,
-built to demo to real pharmacy owners.
+Stock, expiry dates and customer credit (বাকি) for small pharmacies, in one dashboard.
 
-## Run it
+## Features
+
+- Medicine list with company, stock, buy price and sell price
+- Stock in and out with a movement ledger. Stock cannot go below zero
+- Alerts for low stock, expired medicine and medicine expiring within 90 days
+- Customer credit ledger with dues, payments and running balance in ৳
+
+## Getting started
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/0xzahed/pharmahisab.git
+cd pharmahisab
 npm install
-cp .env.example .env   # optional — MongoDB persistence
-npm run dev            # http://localhost:3000
+npm run dev
 ```
 
-Without `MONGODB_URI` everything runs in memory mode (demo).
+Open http://localhost:3000 and use the demo data button to fill the dashboard.
 
-## Features (built feature-by-feature)
+## Configuration
 
-- **F1** — medicine model + full CRUD API
-- **F2** — stock in/out with movement ledger + insufficient-stock guards
-- **F3** — expiry tracking (expired / expiring ≤90 days) + alerts API
-- **F4** — বাকি-খাতা: customers, dues, payments, live balances in ৳
-- **F5** — dashboard UI + one-click demo seed
-- **F6** — verified build + live API tests
+Everything is optional. To change a setting, create a `.env.local` file in the project root:
 
-## Notes
+```bash
+MONGODB_URI=mongodb://localhost:27017/pharmahisab
+```
 
-- Next 16 defaults to cached GET handlers — this app sets
-  `cacheComponents: false` + `dynamic = "force-dynamic"` so every
-  dashboard number is live.
+Without `MONGODB_URI` the app keeps data in memory, so it resets when the server restarts.
 
-## Stack
+## API
 
-Next.js 16 · React 19 · TypeScript · Tailwind v4 · Mongoose (optional)
+| Route | Methods | Purpose |
+|---|---|---|
+| `/api/medicines` | GET, POST, PATCH, DELETE | Manage medicines |
+| `/api/medicines/stock` | POST | Record stock in or out |
+| `/api/alerts` | GET | Low stock, expired and expiring items |
+| `/api/dues` | GET, POST | Credit customers |
+| `/api/dues/txn` | POST | Record a due or a payment |
+| `/api/seed` | POST | Add demo data |
+
+## Project structure
+
+```text
+app/       dashboard page and API routes
+lib/       business rules, storage and database connection
+models/    Mongoose schemas
+```
+
+## Good to know
+
+- There is no login yet. Add authentication before putting real customer data in it or hosting it publicly.
+
+## Built with
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Mongoose.
